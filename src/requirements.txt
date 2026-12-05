@@ -1,0 +1,7 @@
+duckdb>=1.1
+pandas>=2.2
+pyarrow>=17
+numpy>=1.26
+s3fs>=2024.6
+polars>=1.10
+matplotlib>=3.8
