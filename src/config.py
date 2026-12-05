@@ -8,19 +8,16 @@ import os
 
 # On Onyxia, AWS_S3_ENDPOINT, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and
 # AWS_SESSION_TOKEN are injected automatically in every service (VSCode, Jupyter, Job).
-S3_ENDPOINT = os.environ.get("AWS_S3_ENDPOINT", "minio.lab.sspcloud.fr").replace("https://", "").rstrip("/")
+S3_ENDPOINT = os.environ.get("AWS_S3_ENDPOINT", "s3.seaweedfs.adm.adaltas.cloud").replace("https://", "").rstrip("/")
 
-def onyxia_user():
-    """Onyxia user name = name of the personal S3 bucket.
-    ONYXIA_USER is not set on every Onyxia instance, so fall back on the namespace (user-<name>)."""
-    if os.environ.get("ONYXIA_USER"):
-        return os.environ["ONYXIA_USER"]
-    ns = os.environ.get("KUBERNETES_NAMESPACE", "")
-    return ns[len("user-"):] if ns.startswith("user-") else None
+def s3_bucket():
+    """Name of the personal S3 bucket.
+    On the school Onyxia it is the Kubernetes namespace (user-<name>); S3_BUCKET overrides it."""
+    return os.environ.get("S3_BUCKET") or os.environ.get("KUBERNETES_NAMESPACE") or None
 
 
-_user = onyxia_user()
-_default_root = f"s3://{_user}/eurovision" if _user else "./data"
+_bucket = s3_bucket()
+_default_root = f"s3://{_bucket}/eurovision" if _bucket else "./data"
 DATA_ROOT = os.environ.get("DATA_ROOT", _default_root).rstrip("/")
 
 RAW = f"{DATA_ROOT}/raw"
