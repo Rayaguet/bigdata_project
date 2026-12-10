@@ -1,0 +1,48 @@
+# Kubernetes Job that runs the full pipeline (pipeline.py + verify.py) inside the
+# Onyxia namespace, reading/writing the same S3 bucket as the interactive run.
+# The code is mounted from a ConfigMap and S3 credentials from a Secret, both
+# created by k8s/run_job.sh (see README). Image: official python slim image.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eurovision-pipeline
+  labels:
+    app: eurovision-pipeline
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: eurovision-pipeline
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pipeline
+          image: python:3.12-slim
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              echo "job started: $(date -u +%Y-%m-%dT%H:%M:%SZ) on pod $HOSTNAME"
+              pip install --quiet --no-cache-dir -r /app/src/requirements.txt
+              cd /app/src
+              python pipeline.py
+              python verify.py
+              echo "job finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          envFrom:
+            - secretRef:
+                name: eurovision-s3
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            requests: {cpu: "500m", memory: "512Mi"}   # fits the namespace quota (1Gi requested in total)
+            limits: {cpu: "2", memory: "2000Mi"}
+          volumeMounts:
+            - name: src
+              mountPath: /app/src
+      volumes:
+        - name: src
+          configMap:
+            name: eurovision-src
