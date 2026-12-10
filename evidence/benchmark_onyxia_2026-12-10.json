@@ -1,0 +1,36 @@
+{
+  "python": "3.14.7",
+  "machine": "x86_64",
+  "cpus": 24,
+  "repeat": 5,
+  "data_root": "s3://user-a-elkherchi-ece/eurovision",
+  "B1_read_seconds": {
+    "duckdb_csv_raw": 0.2074,
+    "duckdb_parquet_clean": 0.0138
+  },
+  "B2_bias_compute_seconds": {
+    "duckdb": 0.0553,
+    "pandas": 0.0318,
+    "polars": 0.025
+  },
+  "B3_scale_seconds": {
+    "x1": {
+      "rows": 54666,
+      "duckdb": 0.0471,
+      "pandas_memory_mb": 0.8,
+      "pandas": 0.0182
+    },
+    "x10": {
+      "rows": 546660,
+      "duckdb": 0.1462,
+      "pandas_memory_mb": 8.2,
+      "pandas": 0.1637
+    },
+    "x100": {
+      "rows": 5466600,
+      "duckdb": 1.3001,
+      "pandas_memory_mb": 82.0,
+      "pandas": 1.0895
+    }
+  }
+}
