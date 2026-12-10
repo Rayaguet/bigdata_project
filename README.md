@@ -18,6 +18,7 @@ git clone https://github.com/Rayaguet/bigdata_project.git && cd bigdata_project
 bash src/run_all.sh                 # téléchargement -> S3 raw -> pipeline (DuckDB) -> vérification, tout relu depuis S3
 python src/benchmark.py             # mesures utilisées dans le rapport (ajouter --no-spark sans PySpark)
 bash k8s/run_job.sh                 # même pipeline lancé comme Job Kubernetes dans votre namespace
+(cd src && python test_quality.py)  # test automatique : chaque bulletin fait 58 points, un seul 12, dix pays notés, pas d'auto-vote
 ```
 Pas à pas, au lieu de `run_all.sh` : `pip install -r src/requirements.txt` · `bash src/00_download_raw.sh data/raw` · `bash src/01_upload_raw_to_s3.sh data/raw` · `cd src && python pipeline.py && python verify.py`.
 **Relancer après une erreur :** chaque étape écrase ses fichiers de sortie, il suffit donc de relancer l'étape qui a échoué (ou `bash src/run_all.sh` en entier) ; le Job se relance avec `bash k8s/run_job.sh` (il supprime le Job précédent). Pour travailler sur une copie locale plutôt que S3 : `DATA_ROOT=./data python src/pipeline.py`. Les captures d'exécution sont dans `evidence/`, le rapport dans `report/report.pdf`.
